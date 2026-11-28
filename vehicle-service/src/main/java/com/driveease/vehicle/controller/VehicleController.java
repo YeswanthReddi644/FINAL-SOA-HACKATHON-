@@ -1,4 +1,19 @@
 package com.driveease.vehicle.controller;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.driveease.vehicle.dto.Dtos.StatusUpdateRequest;
 import com.driveease.vehicle.dto.Dtos.VehicleRequest;
@@ -6,18 +21,16 @@ import com.driveease.vehicle.dto.Dtos.VehicleResponse;
 import com.driveease.vehicle.model.Category;
 import com.driveease.vehicle.model.VehicleStatus;
 import com.driveease.vehicle.service.VehicleService;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/vehicles")
 public class VehicleController {
 
     private final VehicleService service;
+    @Value("${server.port}")
+    private String serverPort;
 
     public VehicleController(VehicleService service) {
         this.service = service;
@@ -27,6 +40,9 @@ public class VehicleController {
     @GetMapping
     public List<VehicleResponse> list(@RequestParam(required = false) VehicleStatus status,
                                       @RequestParam(required = false) Category category) {
+
+        System.out.println("Request handled by Vehicle Service on port: " + serverPort);
+
         return service.search(status, category).stream().map(VehicleResponse::from).toList();
     }
 
