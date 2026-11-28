@@ -1,5 +1,11 @@
 package com.driveease.vehicle.service;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.driveease.vehicle.dto.Dtos.StatusUpdateRequest;
 import com.driveease.vehicle.dto.Dtos.VehicleRequest;
 import com.driveease.vehicle.exception.ApiException;
@@ -7,11 +13,6 @@ import com.driveease.vehicle.model.Category;
 import com.driveease.vehicle.model.Vehicle;
 import com.driveease.vehicle.model.VehicleStatus;
 import com.driveease.vehicle.repository.VehicleRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class VehicleService {
@@ -28,6 +29,15 @@ public class VehicleService {
         if (status != null) return repo.findByStatusOrderById(status);
         if (category != null) return repo.findByCategoryOrderById(category);
         return repo.findAllByOrderById();
+    }
+    @Transactional(readOnly = true)
+    public List<Vehicle> searchAvailableForPassengers(Integer passengers) {
+        if (passengers == null || passengers < 1) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Passenger count must be at least 1");
+        }
+
+        return repo.findByStatusAndSeatingCapacityGreaterThanEqualOrderById(
+                VehicleStatus.AVAILABLE, passengers);
     }
 
     @Transactional(readOnly = true)
@@ -98,6 +108,15 @@ public class VehicleService {
         v.setYear(req.year());
         v.setCategory(req.category());
         v.setDailyRate(req.dailyRate());
-        if (req.odometerKm() != null) v.setOdometerKm(req.odometerKm());
+
+        if (req.odometerKm() != null) {
+            v.setOdometerKm(req.odometerKm());
+        }
+        if (req.ratePerKm() != null) {
+            v.setRatePerKm(req.ratePerKm());
+        }
+        if (req.seatingCapacity() != null) {
+            v.setSeatingCapacity(req.seatingCapacity());
+        }
     }
 }

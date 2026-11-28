@@ -1,4 +1,5 @@
 package com.driveease.vehicle.controller;
+
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -29,6 +30,7 @@ import jakarta.validation.Valid;
 public class VehicleController {
 
     private final VehicleService service;
+
     @Value("${server.port}")
     private String serverPort;
 
@@ -38,18 +40,34 @@ public class VehicleController {
 
     /** Any authenticated user. Optional filters: ?status=AVAILABLE&category=SUV */
     @GetMapping
-    public List<VehicleResponse> list(@RequestParam(required = false) VehicleStatus status,
-                                      @RequestParam(required = false) Category category) {
+    public List<VehicleResponse> list(
+            @RequestParam(required = false) VehicleStatus status,
+            @RequestParam(required = false) Category category) {
 
         System.out.println("Request handled by Vehicle Service on port: " + serverPort);
-
-        return service.search(status, category).stream().map(VehicleResponse::from).toList();
+        return service.search(status, category).stream()
+                .map(VehicleResponse::from)
+                .toList();
     }
 
     /** Vehicles that are free right now. */
     @GetMapping("/available")
-    public List<VehicleResponse> available(@RequestParam(required = false) Category category) {
-        return service.search(VehicleStatus.AVAILABLE, category).stream().map(VehicleResponse::from).toList();
+    public List<VehicleResponse> available(
+            @RequestParam(required = false) Category category) {
+
+        return service.search(VehicleStatus.AVAILABLE, category).stream()
+                .map(VehicleResponse::from)
+                .toList();
+    }
+
+    /** Available vehicles that can accommodate the requested passengers. */
+    @GetMapping("/available/passengers")
+    public List<VehicleResponse> availableForPassengers(
+            @RequestParam Integer passengers) {
+
+        return service.searchAvailableForPassengers(passengers).stream()
+                .map(VehicleResponse::from)
+                .toList();
     }
 
     @GetMapping("/{id}")
@@ -80,7 +98,10 @@ public class VehicleController {
     /** Admins (maintenance) and the booking-service (rent/return) change vehicle state through here. */
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN','SERVICE')")
-    public VehicleResponse changeStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest req) {
+    public VehicleResponse changeStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody StatusUpdateRequest req) {
+
         return VehicleResponse.from(service.changeStatus(id, req));
     }
 }
