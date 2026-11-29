@@ -1,45 +1,50 @@
+
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
-      # Routes are declared explicitly (rather than auto-generated from Eureka) so the public API surface is
-      # deliberate. "lb://<name>" = look the service up in Eureka and load-balance across its instances.
       routes:
-        # Swagger: each service's OpenAPI JSON is exposed through the gateway under /docs/<service>/...
         - id: user-service-docs
           uri: lb://user-service
           predicates:
             - Path=/docs/user-service/**
           filters:
-            - RewritePath=/docs/user-service/(?<seg>.*), /$\{seg}
+            - RewritePath=/docs/user-service/(?<seg>.*), /${seg}
+
         - id: vehicle-service-docs
           uri: lb://vehicle-service
           predicates:
             - Path=/docs/vehicle-service/**
           filters:
-            - RewritePath=/docs/vehicle-service/(?<seg>.*), /$\{seg}
+            - RewritePath=/docs/vehicle-service/(?<seg>.*), /${seg}
+
         - id: booking-service-docs
           uri: lb://booking-service
           predicates:
             - Path=/docs/booking-service/**
           filters:
-            - RewritePath=/docs/booking-service/(?<seg>.*), /$\{seg}
+            - RewritePath=/docs/booking-service/(?<seg>.*), /${seg}
+
         - id: user-service
           uri: lb://user-service
           predicates:
             - Path=/api/auth/**,/api/users/**
+
         - id: vehicle-service
           uri: lb://vehicle-service
           predicates:
             - Path=/api/vehicles/**
+
         - id: booking-service
           uri: lb://booking-service
           predicates:
             - Path=/api/bookings/**
+
       globalcors:
         cors-configurations:
           '[/**]':
@@ -50,7 +55,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+      defaultZone: ${EUREKA_URL:https://final-soa-hackathon.onrender.com/eureka/}
   instance:
     prefer-ip-address: true
 
@@ -64,7 +69,6 @@ management:
       enabled: true
 
 jwt:
-  # Must match the secret used by user-service (which signs tokens) and the other services.
   secret: ${JWT_SECRET:driveease-demo-secret-key-please-change-in-production-0123456789}
 
 springdoc:
